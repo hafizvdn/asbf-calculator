@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator ASB Financing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column, inputs on top, verdict + tiles, chart, then the year-by-year ledger. */
+:root {
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --ink: #17231f;
+  --muted: #5d6b65;
+  --line: #dbe2de;
+  --accent: #0e6b58;
+  --accent-soft: #e0f0eb;
+  --warn: #b45309;
+  --warn-soft: #fdf1df;
+  --bad: #b3261e;
+  --bad-soft: #fbe7e5;
+  --good: #1b7a3d;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101816;
+    --surface: #17211e;
+    --ink: #e7efeb;
+    --muted: #9bada5;
+    --line: #2a3a35;
+    --accent: #4fc3a4;
+    --accent-soft: #1b3730;
+    --warn: #f0a84b;
+    --warn-soft: #3a2c14;
+    --bad: #ff8a80;
+    --bad-soft: #3d1f1d;
+    --good: #6fd391;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101816;
+  --surface: #17211e;
+  --ink: #e7efeb;
+  --muted: #9bada5;
+  --line: #2a3a35;
+  --accent: #4fc3a4;
+  --accent-soft: #1b3730;
+  --warn: #f0a84b;
+  --warn-soft: #3a2c14;
+  --bad: #ff8a80;
+  --bad-soft: #3d1f1d;
+  --good: #6fd391;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 56px; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.05rem; margin: 0 0 12px; font-weight: 600; text-wrap: balance; }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+
+/* inputs */
+.grid-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+.field .hint { font-size: 0.78rem; color: var(--muted); }
+select, input[type="number"] {
+  width: 100%;
+  font: inherit;
+  font-family: var(--font-num);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.rate-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+.rate-line strong { color: var(--ink); font-family: var(--font-num); }
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.presets span { font-size: 0.82rem; color: var(--muted); align-self: center; }
+button.chip {
+  font: inherit; font-size: 0.85rem; font-weight: 500;
+  color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; min-height: 40px; cursor: pointer;
+}
+button.chip:hover { border-color: var(--accent); }
+button.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* verdict */
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.note { border-radius: 8px; padding: 10px 14px; font-size: 0.92rem; border-left: 4px solid var(--accent); background: var(--accent-soft); }
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.note.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.tile .k { font-size: 0.78rem; color: var(--muted); }
+.tile .v { font-family: var(--font-num); font-weight: 600; font-size: 1.25rem; margin-top: 2px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+.tile.hero { background: var(--accent-soft); border-color: var(--accent); }
+.tile.hero .v { color: var(--accent); }
+.neg { color: var(--bad) !important; }
+
+/* chart */
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart text { fill: var(--muted); font-family: var(--font-num); font-size: 11px; }
+svg.chart .grid { stroke: var(--line); stroke-width: 1; }
+svg.chart .l-asb { stroke: var(--accent); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg.chart .l-loan { stroke: var(--warn); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg.chart .a-asb { fill: var(--accent); opacity: 0.1; }
+svg.chart .dot-asb { fill: var(--accent); }
+svg.chart .dot-loan { fill: var(--warn); }
+svg.chart text.end-asb { fill: var(--accent); font-weight: 600; }
+
+/* tables */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { font-weight: 500; color: var(--muted); font-size: 0.76rem; background: var(--bg); position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+th:first-child { background: var(--bg); }
+td { font-family: var(--font-num); }
+tr:last-child td { border-bottom: 0; }
+tr.sel td { background: var(--accent-soft); }
+tr.sel td:first-child { background: var(--accent-soft); }
+tr.cross td { box-shadow: inset 0 0 0 0 transparent; }
+td.pos { color: var(--good); }
+td.neg { color: var(--bad); }
+.table-cap { font-size: 0.8rem; color: var(--muted); margin: 8px 0 0; }
+.ledger { max-height: 520px; overflow-y: auto; }
+
+.fine { font-size: 0.8rem; color: var(--muted); }
+.fine ul { margin: 6px 0 0; padding-left: 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kalkulator ASB Financing</h1>
+    <p class="sub">Pilih jumlah, tempoh dan dividen. Kalkulator tunjuk bayaran bank, nilai ASB dan untung tolak interest tahun demi tahun.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-in">
+    <h2 id="h-in">Pilihan kau</h2>
+    <div class="grid-in">
+      <div class="field">
+        <label for="amount">Jumlah pembiayaan</label>
+        <select id="amount"></select>
+      </div>
+      <div class="field">
+        <label for="years">Tempoh (tahun)</label>
+        <select id="years"></select>
+      </div>
+      <div class="field">
+        <label for="sbr">SBR (% setahun)</label>
+        <input id="sbr" type="number" inputmode="decimal" step="0.25" min="0" max="12" value="2.75">
+        <div class="rate-line">SBR + 1.50% = kadar pinjaman <strong id="rateShow">4.25%</strong></div>
+      </div>
+      <div class="field">
+        <label for="div">Dividen ASB (% setahun)</label>
+        <input id="div" type="number" inputmode="decimal" step="0.05" min="0" max="12" value="5.75">
+        <span class="hint">2024 dan 2025: 5.75 sen seunit</span>
+      </div>
+      <div class="field">
+        <label for="income">Pendapatan bulanan (pilihan)</label>
+        <input id="income" type="number" inputmode="numeric" step="100" min="0" placeholder="contoh 2600">
+        <span class="hint">Untuk tengok bayaran bulanan berapa % daripada gaji</span>
+      </div>
+    </div>
+    <div class="presets" role="group" aria-label="Senario cepat">
+      <span>Senario:</span>
+      <button class="chip" type="button" data-sbr="2.75" data-div="5.75">Sekarang</button>
+      <button class="chip" type="button" data-sbr="3.75" data-div="5.75">SBR +1%</button>
+      <button class="chip" type="button" data-sbr="4.75" data-div="5.75">SBR +2%</button>
+      <button class="chip" type="button" data-sbr="2.75" data-div="5.00">Dividen 5%</button>
+      <button class="chip" type="button" data-sbr="2.75" data-div="4.25">Dividen 4.25%</button>
+      <button class="chip" type="button" data-sbr="3.75" data-div="5.00">SBR +1%, dividen 5%</button>
+    </div>
+  </section>
+
+  <section class="notes" id="notes" aria-live="polite"></section>
+
+  <section class="tiles" id="tiles" aria-label="Ringkasan"></section>
+
+  <section class="card" aria-labelledby="h-chart">
+    <h2 id="h-chart">Nilai ASB lawan baki hutang</h2>
+    <div class="legend">
+      <span><i style="background: var(--accent)"></i>Nilai ASB (dividen dikompaun)</span>
+      <span><i style="background: var(--warn)"></i>Baki hutang bank</span>
+    </div>
+    <svg id="chart" class="chart" viewBox="0 0 640 260" role="img" aria-label="Graf nilai ASB dan baki hutang mengikut tahun"></svg>
+  </section>
+
+  <section class="card" aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Bandingkan tempoh</h2>
+    <div class="scroll">
+      <table id="cmp">
+        <thead><tr><th>Tempoh</th><th>Bulanan</th><th>Total bayar bank</th><th>Total interest</th><th>ASB hujung</th><th>Untung tolak interest</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-cap">Guna jumlah, SBR dan dividen yang kau pilih di atas.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-led">
+    <h2 id="h-led">Tahun demi tahun</h2>
+    <div class="scroll ledger">
+      <table id="ledger">
+        <thead><tr><th>Thn</th><th>Dividen</th><th>Interest</th><th>Dividen − interest</th><th>Bayar bank</th><th>ASB hujung</th><th>Baki hutang</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-cap" id="ledgerCap"></p>
+  </section>
+
+  <section class="fine">
+    Anggaran sahaja:
+    <ul>
+      <li>Dividen tidak dijamin dan diandaikan kekal sama sepanjang tempoh. Dividen dikreditkan sebagai unit pada awal tahun berikutnya dan dikompaun.</li>
+      <li>Kadar pinjaman diandaikan tetap dari awal. Kalau SBR berubah ketika pinjaman berjalan, bayaran sebenar berbeza.</li>
+      <li>Tidak termasuk kos GTFT (takaful pembiayaan), cukai atau yuran lain. Bayaran bulanan dibundarkan ke RM seperti jadual bank, jadi angka boleh beza sedikit.</li>
+      <li>Nilai nominal, tidak ditolak inflasi. Sahkan butiran sebenar dengan bank dan Lembaran Pendedahan Produk (PDS).</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  var MARGIN = 1.5;
+  var $ = function (id) { return document.getElementById(id); };
+  var amounts = [30000,35000,40000,45000,50000,55000,60000,65000,70000,75000,80000,85000,90000,95000,100000,105000,110000,115000,120000,125000,130000,135000,140000,145000,150000,155000,160000,165000,170000,175000,180000,185000,190000,195000,199000,200000];
+
+  function rm(n) {
+    var s = Math.round(Math.abs(n)).toLocaleString('en-US');
+    return (n < 0 ? '−' : '') + 'RM' + s;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // fill selects
+  var amountSel = $('amount'), yearsSel = $('years');
+  amounts.forEach(function (a) {
+    var o = document.createElement('option');
+    o.value = a; o.textContent = rm(a);
+    if (a === 200000) o.selected = true;
+    amountSel.appendChild(o);
+  });
+  for (var y = 21; y <= 40; y++) {
+    var o = document.createElement('option');
+    o.value = y; o.textContent = y + ' tahun';
+    if (y === 21) o.selected = true;
+    yearsSel.appendChild(o);
+  }
+
+  function num(id, dflt) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) ? v : dflt;
+  }
+
+  function simulate(P, years, ratePct, divPct) {
+    var r = ratePct / 100 / 12, n = years * 12;
+    var exact = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+    var pmt = Math.round(exact);
+    var bal = P, asb = P, rows = [], totalPaid = 0, totalInt = 0, cross = null;
+    for (var y = 1; y <= years; y++) {
+      var div = asb * divPct / 100, intY = 0, paidY = 0;
+      for (var m = 1; m <= 12; m++) {
+        var i = bal * r;
+        var pay = Math.min(pmt, bal + i);
+        if (y === years && m === 12) pay = bal + i;
+        bal = bal + i - pay;
+        intY += i; paidY += pay;
+      }
+      if (bal < 0.5) bal = 0;
+      asb += div;
+      totalPaid += paidY; totalInt += intY;
+      if (cross === null && div >= paidY) cross = y;
+      rows.push({ y: y, div: div, int: intY, paid: paidY, net: div - intY, asb: asb, bal: bal });
+    }
+    return { pmt: pmt, rows: rows, totalPaid: totalPaid, totalInt: totalInt, asbEnd: asb, net: asb - totalPaid, cross: cross, divTotal: asb - P };
+  }
+
+  function tile(k, v, s, cls, neg) {
+    return '<div class="tile ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v' + (neg ? ' neg' : '') + '">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>';
+  }
+
+  function drawChart(res, P, years) {
+    var W = 640, H = 260, L = 56, R = 14, T = 14, B = 30;
+    var maxV = Math.max(res.asbEnd, P);
+    var mag = Math.pow(10, Math.floor(Math.log10(maxV)));
+    var stepNice = mag / 2;
+    var top = Math.ceil(maxV / stepNice) * stepNice;
+    function X(x) { return L + (x / years) * (W - L - R); }
+    function Y(v) { return T + (1 - v / top) * (H - T - B); }
+    function fmt(v) { return v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + 'j' : Math.round(v / 1000) + 'k'; }
+    var svg = '';
+    for (var g = 0; g <= 4; g++) {
+      var v = top * g / 4, yy = Y(v);
+      svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/>';
+      svg += '<text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+    }
+    var xs = years <= 25 ? 5 : 10;
+    for (var t = 0; t <= years; t += xs) {
+      svg += '<text x="' + X(t) + '" y="' + (H - 10) + '" text-anchor="middle">' + t + '</text>';
+    }
+    if (years % xs !== 0) svg += '<text x="' + X(years) + '" y="' + (H - 10) + '" text-anchor="middle">' + years + '</text>';
+    var asbPts = [[0, P]], loanPts = [[0, P]];
+    res.rows.forEach(function (r) { asbPts.push([r.y, r.asb]); loanPts.push([r.y, r.bal]); });
+    function pts(a) { return a.map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' '); }
+    svg += '<polygon class="a-asb" points="' + X(0) + ',' + Y(0) + ' ' + pts(asbPts) + ' ' + X(years) + ',' + Y(0) + '"/>';
+    svg += '<polyline class="l-loan" points="' + pts(loanPts) + '"/>';
+    svg += '<polyline class="l-asb" points="' + pts(asbPts) + '"/>';
+    var last = asbPts[asbPts.length - 1];
+    svg += '<circle class="dot-asb" cx="' + X(last[0]) + '" cy="' + Y(last[1]) + '" r="4"/>';
+    svg += '<text class="end-asb" x="' + (X(last[0]) - 8) + '" y="' + (Y(last[1]) - 8) + '" text-anchor="end">' + rm(last[1]) + '</text>';
+    svg += '<circle class="dot-loan" cx="' + X(0) + '" cy="' + Y(P) + '" r="4"/>';
+    svg += '<text x="' + (W - R) + '" y="' + (H - 10) + '" text-anchor="end">tahun</text>';
+    $('chart').innerHTML = svg;
+  }
+
+  function render() {
+    var P = parseInt(amountSel.value, 10);
+    var years = parseInt(yearsSel.value, 10);
+    var sbr = num('sbr', 2.75);
+    var divPct = num('div', 5.75);
+    var income = num('income', 0);
+    var rate = sbr + MARGIN;
+    $('rateShow').textContent = rate.toFixed(2) + '%';
+
+    var res = simulate(P, years, rate, divPct);
+    var annual = res.pmt * 12;
+    var first = res.rows[0];
+
+    // notes
+    var notes = [];
+    var line = 'Kau bayar <b>' + rm(res.pmt) + ' sebulan</b> (' + rm(annual) + ' setahun) dari poket sendiri selama ' + years + ' tahun. Dividen masuk sebagai unit, bukan tunai.';
+    if (res.cross) line += ' Dividen setahun mula melebihi bayaran setahun pada <b>tahun ' + res.cross + '</b>.';
+    else line += ' Dividen setahun tidak pernah melebihi bayaran setahun dalam tempoh ini.';
+    notes.push({ c: '', t: line });
+    if (divPct < rate) {
+      notes.push({ c: 'bad', t: 'Dividen (' + divPct.toFixed(2) + '%) lebih rendah daripada kadar pinjaman (' + rate.toFixed(2) + '%). Setiap tahun kos pinjaman melebihi pulangan, jadi pelaburan ini rugi.' });
+    } else if (divPct - rate < 1) {
+      notes.push({ c: 'warn', t: 'Margin antara dividen dan kadar pinjaman cuma ' + (divPct - rate).toFixed(2) + '%. Kalau dividen turun sedikit, untung hilang.' });
+    }
+    if (income > 0) {
+      var pct = res.pmt / income * 100;
+      notes.push({ c: pct > 40 ? 'bad' : pct > 30 ? 'warn' : '', t: 'Bayaran bulanan ialah <b>' + pct.toFixed(0) + '%</b> daripada pendapatan ' + rm(income) + '.' + (pct > 40 ? ' Itu berat kalau pendapatan tak tetap.' : '') });
+    }
+    $('notes').innerHTML = notes.map(function (n) { return '<div class="note ' + n.c + '">' + n.t + '</div>'; }).join('');
+
+    // tiles
+    $('tiles').innerHTML =
+      tile('Bayaran bulanan', rm(res.pmt), 'Kadar ' + rate.toFixed(2) + '% setahun') +
+      tile('Total bayar bank', rm(res.totalPaid), years + ' tahun') +
+      tile('Total interest', rm(res.totalInt), 'Daripada pinjaman ' + rm(P)) +
+      tile('ASB hujung tempoh', rm(res.asbEnd), 'Dividen terkumpul ' + rm(res.divTotal)) +
+      tile('Untung tolak interest', rm(res.net), 'ASB hujung tolak total bayar bank', 'hero', res.net < 0) +
+      tile('Tahun 1: dividen − interest', rm(first.net), 'Dividen ' + rm(first.div) + ', interest ' + rm(first.int), '', first.net < 0);
+
+    drawChart(res, P, years);
+
+    // compare
+    var set = {}; [21, 25, 30, 35, 40, years].forEach(function (y) { set[y] = true; });
+    var list = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    $('cmp').querySelector('tbody').innerHTML = list.map(function (y) {
+      var r = simulate(P, y, rate, divPct);
+      return '<tr class="' + (y === years ? 'sel' : '') + '"><td>' + y + ' thn</td><td>' + rm(r.pmt) + '</td><td>' + rm(r.totalPaid) + '</td><td>' + rm(r.totalInt) + '</td><td>' + rm(r.asbEnd) + '</td><td class="' + (r.net < 0 ? 'neg' : 'pos') + '">' + rm(r.net) + '</td></tr>';
+    }).join('');
+
+    // ledger
+    $('ledger').querySelector('tbody').innerHTML = res.rows.map(function (r) {
+      return '<tr class="' + (r.y === res.cross ? 'cross' : '') + '"><td>' + r.y + '</td><td>' + rm(r.div) + '</td><td>' + rm(r.int) + '</td><td class="' + (r.net < 0 ? 'neg' : 'pos') + '">' + rm(r.net) + '</td><td>' + rm(r.paid) + '</td><td>' + rm(r.asb) + '</td><td>' + rm(r.bal) + '</td></tr>';
+    }).join('');
+    $('ledgerCap').textContent = 'Jumlah dividen − interest: ' + rm(res.net) + '. Bayar bank setahun dari poket: ' + rm(annual) + '.';
+
+    // preset pressed state
+    document.querySelectorAll('button.chip').forEach(function (b) {
+      var on = Math.abs(parseFloat(b.dataset.sbr) - sbr) < 0.001 && Math.abs(parseFloat(b.dataset.div) - divPct) < 0.001;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  ['amount', 'years', 'sbr', 'div', 'income'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+  document.querySelectorAll('button.chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('sbr').value = b.dataset.sbr;
+      $('div').value = b.dataset.div;
+      render();
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
