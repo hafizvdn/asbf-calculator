@@ -1,0 +1,118 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { simulate, monthlyPayment, formatRM, AMOUNTS, YEARS } from '../src/calc.js';
+import { drawChart } from '../src/chart.js';
+
+const near = (actual, expected, tol, msg) =>
+  assert.ok(Math.abs(actual - expected) <= tol, `${msg}: got ${actual}, expected ${expected} ±${tol}`);
+const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+test('monthly payment matches bank schedule at 4.25% (±RM1)', () => {
+  const vectors = [
+    [30000, 21, 180],
+    [30000, 40, 130],
+    [100000, 25, 542],
+    [150000, 35, 687],
+    [199000, 24, 1103],
+    [200000, 21, 1201],
+    [200000, 30, 984],
+    [200000, 40, 867],
+  ];
+  for (const [P, y, expected] of vectors) {
+    near(monthlyPayment(P, y, 4.25), expected, 1, `P=${P} y=${y}`);
+    assert.equal(simulate(P, y, 4.25, 5.75).pmt, monthlyPayment(P, y, 4.25));
+  }
+});
+
+test('final balance is 0 for every amount × tenure at 4.25%, 5.25%, 6.25%', () => {
+  for (const rate of [4.25, 5.25, 6.25]) {
+    for (const P of AMOUNTS) {
+      for (const y of YEARS) {
+        const res = simulate(P, y, rate, 5.75);
+        assert.equal(res.rows.length, y);
+        assert.equal(res.rows[y - 1].bal, 0, `P=${P} y=${y} rate=${rate}`);
+      }
+    }
+  }
+});
+
+test('totalPaid − totalInt equals principal (±RM1)', () => {
+  for (const rate of [4.25, 5.25, 6.25]) {
+    for (const P of AMOUNTS) {
+      for (const y of YEARS) {
+        const res = simulate(P, y, rate, 5.75);
+        near(res.totalPaid - res.totalInt, P, 1, `P=${P} y=${y} rate=${rate}`);
+      }
+    }
+  }
+});
+
+test('row sums match totals', () => {
+  for (const [P, y, rate] of [[200000, 21, 4.25], [30000, 40, 6.25], [199000, 24, 5.25]]) {
+    const res = simulate(P, y, rate, 5.75);
+    near(sum(res.rows.map((r) => r.int)), res.totalInt, 1e-6, 'interest sum');
+    near(sum(res.rows.map((r) => r.paid)), res.totalPaid, 1e-6, 'paid sum');
+  }
+});
+
+test('RM200,000, 21 years, 4.25%, dividend 5.75%', () => {
+  const res = simulate(200000, 21, 4.25, 5.75);
+  near(res.asbEnd, 647020, 1, 'asbEnd');
+  near(res.totalInt, 102700, 100, 'totalInt');
+  near(res.net, 344300, 100, 'net');
+  assert.equal(res.cross, 6);
+  near(res.divTotal, res.asbEnd - 200000, 1e-9, 'divTotal');
+});
+
+test('RM200,000, 30 years, 4.25%, dividend 5.75%', () => {
+  const res = simulate(200000, 30, 4.25, 5.75);
+  near(res.asbEnd, 1070142, 1, 'asbEnd');
+  assert.equal(res.cross, 2);
+});
+
+test('0% rate: payment is P/n, no interest, no NaN', () => {
+  const P = 120000, y = 25;
+  const res = simulate(P, y, 0, 5.75);
+  assert.equal(res.pmt, Math.round(P / (y * 12)));
+  assert.equal(res.totalInt, 0);
+  near(res.totalPaid, P, 1e-6, 'totalPaid');
+  assert.equal(res.rows[y - 1].bal, 0);
+  for (const r of res.rows) {
+    for (const v of Object.values(r)) assert.ok(Number.isFinite(v), `non-finite in row ${r.y}`);
+  }
+  for (const k of ['pmt', 'totalPaid', 'totalInt', 'asbEnd', 'net', 'divTotal']) {
+    assert.ok(Number.isFinite(res[k]), k);
+  }
+});
+
+test('0% dividend: ASB stays at P and never crosses', () => {
+  const res = simulate(200000, 21, 4.25, 0);
+  assert.equal(res.asbEnd, 200000);
+  assert.equal(res.divTotal, 0);
+  assert.equal(res.cross, null);
+});
+
+test('formatRM', () => {
+  assert.equal(formatRM(1201), 'RM1,201');
+  assert.equal(formatRM(-1234.6), '−RM1,235');
+  assert.equal(formatRM(0), 'RM0');
+  assert.equal(formatRM(1070142.4), 'RM1,070,142');
+});
+
+test('drawChart returns clean SVG markup with two polylines', () => {
+  for (const [P, y, rate, d] of [[200000, 21, 4.25, 5.75], [30000, 40, 0, 0], [199000, 27, 6.25, 4.25]]) {
+    const svg = drawChart(simulate(P, y, rate, d), P, y);
+    assert.equal(typeof svg, 'string');
+    assert.ok(svg.startsWith('<'));
+    assert.equal((svg.match(/<polyline/g) || []).length, 2);
+    assert.ok(!svg.includes('NaN'), 'contains NaN');
+    assert.ok(!svg.includes('undefined'), 'contains undefined');
+  }
+});
+
+test('recalculation for 40 years is fast (< 50 ms)', () => {
+  const t0 = performance.now();
+  for (const y of [21, 25, 30, 35, 40, 40]) simulate(200000, y, 4.25, 5.75);
+  drawChart(simulate(200000, 40, 4.25, 5.75), 200000, 40);
+  assert.ok(performance.now() - t0 < 50);
+});
