@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator ASB Financing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kalkulator ASB Financing</h1>
+    <p class="sub">Pilih jumlah, tempoh dan dividen. Kalkulator tunjuk bayaran bank, nilai ASB dan untung tolak interest tahun demi tahun.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-in">
+    <h2 id="h-in">Pilihan kau</h2>
+    <div class="grid-in">
+      <div class="field">
+        <label for="amount">Jumlah pembiayaan</label>
+        <select id="amount"></select>
+      </div>
+      <div class="field">
+        <label for="years">Tempoh (tahun)</label>
+        <select id="years"></select>
+      </div>
+      <div class="field">
+        <label for="sbr">SBR (% setahun)</label>
+        <input id="sbr" type="number" inputmode="decimal" step="0.25" min="0" max="12" value="2.75">
+        <div class="rate-line">SBR + 1.50% = kadar pinjaman <strong id="rateShow">4.25%</strong></div>
+      </div>
+      <div class="field">
+        <label for="div">Dividen ASB (% setahun)</label>
+        <input id="div" type="number" inputmode="decimal" step="0.05" min="0" max="12" value="5.75">
+        <span class="hint">2024 dan 2025: 5.75 sen seunit</span>
+      </div>
+      <div class="field">
+        <label for="income">Pendapatan bulanan (pilihan)</label>
+        <input id="income" type="number" inputmode="numeric" step="100" min="0" placeholder="contoh 2600">
+        <span class="hint">Untuk tengok bayaran bulanan berapa % daripada gaji</span>
+      </div>
+    </div>
+    <div class="presets" role="group" aria-label="Senario cepat">
+      <span>Senario:</span>
+      <button class="chip" type="button" data-sbr="2.75" data-div="5.75">Sekarang</button>
+      <button class="chip" type="button" data-sbr="3.75" data-div="5.75">SBR +1%</button>
+      <button class="chip" type="button" data-sbr="4.75" data-div="5.75">SBR +2%</button>
+      <button class="chip" type="button" data-sbr="2.75" data-div="5.00">Dividen 5%</button>
+      <button class="chip" type="button" data-sbr="2.75" data-div="4.25">Dividen 4.25%</button>
+      <button class="chip" type="button" data-sbr="3.75" data-div="5.00">SBR +1%, dividen 5%</button>
+    </div>
+  </section>
+
+  <section class="notes" id="notes" aria-live="polite"></section>
+
+  <section class="tiles" id="tiles" aria-label="Ringkasan"></section>
+
+  <section class="card" aria-labelledby="h-chart">
+    <h2 id="h-chart">Nilai ASB lawan baki hutang</h2>
+    <div class="legend">
+      <span><i style="background: var(--accent)"></i>Nilai ASB (dividen dikompaun)</span>
+      <span><i style="background: var(--warn)"></i>Baki hutang bank</span>
+    </div>
+    <svg id="chart" class="chart" viewBox="0 0 640 260" role="img" aria-label="Graf nilai ASB dan baki hutang mengikut tahun"></svg>
+  </section>
+
+  <section class="card" aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Bandingkan tempoh</h2>
+    <div class="scroll">
+      <table id="cmp">
+        <thead><tr><th>Tempoh</th><th>Bulanan</th><th>Total bayar bank</th><th>Total interest</th><th>ASB hujung</th><th>Untung tolak interest</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-cap">Guna jumlah, SBR dan dividen yang kau pilih di atas.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-led">
+    <h2 id="h-led">Tahun demi tahun</h2>
+    <div class="scroll ledger">
+      <table id="ledger">
+        <thead><tr><th>Thn</th><th>Dividen</th><th>Interest</th><th>Dividen − interest</th><th>Bayar bank</th><th>ASB hujung</th><th>Baki hutang</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-cap" id="ledgerCap"></p>
+  </section>
+
+  <section class="fine">
+    Anggaran sahaja:
+    <ul>
+      <li>Dividen tidak dijamin dan diandaikan kekal sama sepanjang tempoh. Dividen dikreditkan sebagai unit pada awal tahun berikutnya dan dikompaun.</li>
+      <li>Kadar pinjaman diandaikan tetap dari awal. Kalau SBR berubah ketika pinjaman berjalan, bayaran sebenar berbeza.</li>
+      <li>Tidak termasuk kos GTFT (takaful pembiayaan), cukai atau yuran lain. Bayaran bulanan dibundarkan ke RM seperti jadual bank, jadi angka boleh beza sedikit.</li>
+      <li>Nilai nominal, tidak ditolak inflasi. Sahkan butiran sebenar dengan bank dan Lembaran Pendedahan Produk (PDS).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
