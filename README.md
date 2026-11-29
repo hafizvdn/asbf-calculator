@@ -2,6 +2,8 @@
 
 Web app statik satu halaman untuk anggar kos dan pulangan ASB Financing (Term Financing-i dijamin sijil ASB). Pilih jumlah pembiayaan, tempoh, SBR dan dividen ASB; app kira bayaran bulanan, total bayar bank, interest, nilai ASB hujung tempoh dan untung tolak interest, dengan graf, perbandingan tempoh dan jadual tahun demi tahun.
 
+Tab kedua, **ASB Biasa**, kira simpanan ASB tanpa pinjaman: masukkan simpanan sebulan, tempoh (1 hingga 40 tahun) dan kadar dividen; app tunjuk jumlah simpanan, dividen terkumpul, nilai ASB hujung tempoh, graf dan jadual tahun demi tahun. Pautan terus ke tab ini: `#biasa`.
+
 Tiada backend, tiada login, tiada data disimpan. Tiada langkah build: HTML, CSS dan ES modules dimuat terus oleh pelayar.
 
 Laman live: https://hafizvdn.github.io/asbf-calculator/
@@ -11,8 +13,8 @@ Laman live: https://hafizvdn.github.io/asbf-calculator/
 ```
 index.html          shell halaman
 styles.css          token warna, tema terang/gelap, susun atur
-src/calc.js         fungsi tulen: simulate(), monthlyPayment(), formatRM()
-src/chart.js        drawChart(res, P, years) -> string SVG
+src/calc.js         fungsi tulen: simulate(), monthlyPayment(), formatRM(), simulateSavings()
+src/chart.js        drawChart(res, P, years), drawSavingsChart(res, years) -> string SVG
 src/main.js         DOM, event, render
 tests/calc.test.js  ujian node:test
 reference/          prototaip asal (jangan ubah)
@@ -60,6 +62,14 @@ Selepas itu, jalankan semula workflow (tab **Actions** > **Test and deploy** > *
 - Ditambah `<link rel="icon" href="data:,">` supaya tiada ralat 404 favicon dalam konsol.
 - Workflow juga boleh deploy melalui `workflow_dispatch` pada `main`, supaya deploy boleh diulang selepas Pages diaktifkan.
 - CI guna Node 20 seperti PRD. Node 20 sudah tamat sokongan (April 2026); tukar `node-version` kepada 22 atau 24 jika perlu.
+
+### Tab ASB Biasa
+
+- Simpanan dibuat setiap bulan dengan jumlah tetap, bermula dari RM0.
+- Dividen dikira atas baki minimum bulanan: simpanan bulan ini mula dapat dividen bulan depan. Dividen tahunan = kadar/12 × jumlah baki setiap bulan, dikreditkan sebagai unit hujung tahun dan dikompaun.
+- Had pelaburan ASB RM200,000 seorang hanya dipapar sebagai amaran; simpanan tidak dihadkan dalam pengiraan.
+- Simpanan sebulan dihadkan 0 hingga RM100,000; dividen 0 hingga 12%.
+- Graf tab ini guna label paksi yang dibundar kemas (contoh 60k, 120k) dan label "tahun" di kiri; graf financing kekal sama seperti prototaip.
 
 ## Penafian
 

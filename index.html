@@ -18,6 +18,13 @@
     <p class="sub">Pilih jumlah, tempoh dan dividen. Kalkulator tunjuk bayaran bank, nilai ASB dan untung tolak interest tahun demi tahun.</p>
   </header>
 
+  <div class="tabs" role="tablist" aria-label="Jenis kalkulator">
+    <button class="tab" type="button" role="tab" id="tab-fin" aria-controls="panel-fin" aria-selected="true">ASB Financing</button>
+    <button class="tab" type="button" role="tab" id="tab-save" aria-controls="panel-save" aria-selected="false" tabindex="-1">ASB Biasa</button>
+  </div>
+
+  <div class="panel" id="panel-fin" role="tabpanel" aria-labelledby="tab-fin">
+
   <section class="card" aria-labelledby="h-in">
     <h2 id="h-in">Pilihan kau</h2>
     <div class="grid-in">
@@ -90,6 +97,61 @@
     </div>
     <p class="table-cap" id="ledgerCap"></p>
   </section>
+  </div>
+
+  <div class="panel" id="panel-save" role="tabpanel" aria-labelledby="tab-save" hidden>
+  <section class="card" aria-labelledby="h-sv-in">
+    <h2 id="h-sv-in">Simpan ASB tiap bulan</h2>
+    <p class="sub sub-tight">Tanpa pinjaman. Masukkan berapa kau nak simpan sebulan, untuk berapa tahun, dan kadar dividen.</p>
+    <div class="grid-in">
+      <div class="field">
+        <label for="sv-monthly">Simpanan sebulan (RM)</label>
+        <input id="sv-monthly" type="number" inputmode="numeric" step="50" min="0" max="100000" value="500">
+      </div>
+      <div class="field">
+        <label for="sv-years">Tempoh (tahun)</label>
+        <select id="sv-years"></select>
+      </div>
+      <div class="field">
+        <label for="sv-div">Dividen ASB (% setahun)</label>
+        <input id="sv-div" type="number" inputmode="decimal" step="0.05" min="0" max="12" value="5.75">
+        <span class="hint">2024 dan 2025: 5.75 sen seunit</span>
+      </div>
+    </div>
+    <div class="presets" role="group" aria-label="Senario dividen">
+      <span>Dividen:</span>
+      <button class="chip" type="button" data-div="5.75">5.75%</button>
+      <button class="chip" type="button" data-div="5.00">5%</button>
+      <button class="chip" type="button" data-div="4.25">4.25%</button>
+    </div>
+  </section>
+
+  <section class="notes" id="sv-notes" aria-live="polite"></section>
+
+  <section class="tiles" id="sv-tiles" aria-label="Ringkasan ASB biasa"></section>
+
+  <section class="card" aria-labelledby="h-sv-chart">
+    <h2 id="h-sv-chart">Nilai ASB lawan jumlah simpanan</h2>
+    <div class="legend">
+      <span><i style="background: var(--accent)"></i>Nilai ASB (dividen dikompaun)</span>
+      <span><i style="background: var(--muted)"></i>Jumlah duit kau masukkan</span>
+    </div>
+    <svg id="sv-chart" class="chart" viewBox="0 0 640 260" role="img" aria-label="Graf nilai ASB dan jumlah simpanan mengikut tahun"></svg>
+  </section>
+
+  <section class="card" aria-labelledby="h-sv-led">
+    <h2 id="h-sv-led">Tahun demi tahun</h2>
+    <div class="scroll ledger">
+      <table id="sv-ledger">
+        <thead><tr><th>Thn</th><th>Simpan setahun</th><th>Dividen</th><th>Jumlah simpanan</th><th>Nilai ASB</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-cap" id="sv-ledgerCap"></p>
+  </section>
+
+  <p class="fine">Untuk tab ini: dividen dikira atas baki minimum bulanan (simpanan bulan ini mula dapat dividen bulan depan), dikreditkan sebagai unit hujung tahun dan dikompaun. Had pelaburan ASB ialah RM200,000 seorang; kalkulator hanya beri amaran, tidak hadkan simpanan.</p>
+  </div>
 
   <section class="fine">
     Anggaran sahaja:

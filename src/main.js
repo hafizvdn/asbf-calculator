@@ -1,13 +1,16 @@
 // DOM wiring: read inputs, run the simulation, render notes, tiles, chart and tables.
 import {
   MARGIN, AMOUNTS, YEARS, DEFAULTS, simulate, formatRM as rm, escapeHTML as esc,
+  ASB_LIMIT, SAVE_YEARS, SAVE_DEFAULTS, simulateSavings,
 } from './calc.js';
-import { drawChart } from './chart.js';
+import { drawChart, drawSavingsChart } from './chart.js';
 
 const $ = (id) => document.getElementById(id);
 const amountSel = $('amount');
 const yearsSel = $('years');
-const chips = Array.from(document.querySelectorAll('button.chip'));
+const chips = Array.from(document.querySelectorAll('#panel-fin button.chip'));
+const svYearsSel = $('sv-years');
+const svChips = Array.from(document.querySelectorAll('#panel-save button.chip'));
 
 function fillSelects() {
   for (const a of AMOUNTS) {
@@ -23,6 +26,13 @@ function fillSelects() {
     o.textContent = y + ' tahun';
     if (y === DEFAULTS.years) o.selected = true;
     yearsSel.appendChild(o);
+  }
+  for (const y of SAVE_YEARS) {
+    const o = document.createElement('option');
+    o.value = String(y);
+    o.textContent = y + ' tahun';
+    if (y === SAVE_DEFAULTS.years) o.selected = true;
+    svYearsSel.appendChild(o);
   }
 }
 
@@ -119,6 +129,82 @@ function render() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// ASB biasa tab
+
+function renderSavings() {
+  const monthly = num('sv-monthly', SAVE_DEFAULTS.monthly, 0, 100000);
+  const years = pick(svYearsSel, SAVE_YEARS, SAVE_DEFAULTS.years);
+  const divPct = num('sv-div', SAVE_DEFAULTS.div, 0, 12);
+  const res = simulateSavings(monthly, years, divPct);
+  const last = res.rows[res.rows.length - 1];
+  const gainPct = res.totalDeposit > 0 ? (res.divTotal / res.totalDeposit) * 100 : 0;
+
+  const notes = [];
+  notes.push({ c: '', t: 'Simpan <b>' + esc(rm(monthly)) + ' sebulan</b> (' + esc(rm(monthly * 12)) + ' setahun) selama '
+    + esc(years) + ' tahun. Duit kau masuk ' + esc(rm(res.totalDeposit)) + ', jadi <b>' + esc(rm(res.asbEnd))
+    + '</b> dengan dividen ' + esc(divPct.toFixed(2)) + '% setahun.' });
+  notes.push({ c: '', t: 'Dividen tahun ke-' + esc(years) + ' lebih kurang <b>' + esc(rm(last.div)) + '</b>, purata '
+    + esc(rm(last.div / 12)) + ' sebulan. Dividen masuk sebagai unit, bukan tunai.' });
+  if (res.limitYear !== null) {
+    notes.push({ c: 'warn', t: 'Jumlah simpanan melebihi had pelaburan ASB ' + esc(rm(ASB_LIMIT)) + ' seorang pada tahun '
+      + esc(res.limitYear) + '. Simpanan selepas had tak boleh masuk ASB, jadi angka sebenar lebih rendah.' });
+  }
+  $('sv-notes').innerHTML = notes.map((n) => '<div class="note ' + n.c + '">' + n.t + '</div>').join('');
+
+  $('sv-tiles').innerHTML =
+    tile('Simpanan bulanan', rm(monthly), rm(monthly * 12) + ' setahun')
+    + tile('Jumlah simpanan', rm(res.totalDeposit), years + ' tahun')
+    + tile('Dividen terkumpul', rm(res.divTotal), 'Pulangan ' + gainPct.toFixed(0) + '% atas simpanan')
+    + tile('Nilai ASB hujung tempoh', rm(res.asbEnd), 'Simpanan + dividen dikompaun', 'hero')
+    + tile('Dividen tahun akhir', rm(last.div), 'Purata ' + rm(last.div / 12) + ' sebulan')
+    + tile('Dividen tahun 1', rm(res.rows[0].div), 'Kecil sebab simpanan baru bermula');
+
+  $('sv-chart').innerHTML = drawSavingsChart(res, years);
+
+  $('sv-ledger').querySelector('tbody').innerHTML = res.rows.map((r) => (
+    '<tr><td>' + esc(r.y) + '</td><td>' + esc(rm(r.dep)) + '</td><td>' + esc(rm(r.div)) + '</td><td>'
+    + esc(rm(r.deposited)) + '</td><td>' + esc(rm(r.asb)) + '</td></tr>'
+  )).join('');
+  $('sv-ledgerCap').textContent = 'Jumlah dividen: ' + rm(res.divTotal) + '. Simpanan setahun: ' + rm(monthly * 12) + '.';
+
+  for (const b of svChips) {
+    const on = Math.abs(parseFloat(b.dataset.div) - divPct) < 0.001;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tabs
+
+const tabs = [
+  { tab: $('tab-fin'), panel: $('panel-fin'), hash: '#financing' },
+  { tab: $('tab-save'), panel: $('panel-save'), hash: '#biasa' },
+];
+
+function selectTab(index, focus) {
+  tabs.forEach((t, i) => {
+    const on = i === index;
+    t.tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tab.tabIndex = on ? 0 : -1;
+    t.panel.hidden = !on;
+  });
+  if (focus) tabs[index].tab.focus();
+  if (location.hash !== tabs[index].hash) history.replaceState(null, '', tabs[index].hash);
+}
+
+tabs.forEach((t, i) => {
+  t.tab.addEventListener('click', () => selectTab(i, false));
+  t.tab.addEventListener('keydown', (e) => {
+    let next = null;
+    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next !== null) { e.preventDefault(); selectTab(next, true); }
+  });
+});
+
 fillSelects();
 for (const id of ['amount', 'years', 'sbr', 'div', 'income']) {
   $(id).addEventListener('input', render);
@@ -131,4 +217,16 @@ for (const b of chips) {
     render();
   });
 }
+for (const id of ['sv-monthly', 'sv-years', 'sv-div']) {
+  $(id).addEventListener('input', renderSavings);
+  $(id).addEventListener('change', renderSavings);
+}
+for (const b of svChips) {
+  b.addEventListener('click', () => {
+    $('sv-div').value = b.dataset.div;
+    renderSavings();
+  });
+}
 render();
+renderSavings();
+if (location.hash === '#biasa') selectTab(1, false);

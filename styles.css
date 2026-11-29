@@ -149,3 +149,19 @@ td.neg { color: var(--bad); }
 .fine { font-size: 0.8rem; color: var(--muted); }
 .fine ul { margin: 6px 0 0; padding-left: 18px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; }
+.tab {
+  font: inherit; font-size: 0.92rem; font-weight: 500;
+  color: var(--muted); background: transparent;
+  border: 0; border-radius: 999px;
+  padding: 8px 18px; min-height: 40px; cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.panel[hidden] { display: none; }
+.sub-tight { margin: -4px 0 14px; }
+svg.chart .l-dep { stroke: var(--muted); fill: none; stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
