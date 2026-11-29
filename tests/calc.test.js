@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { simulate, monthlyPayment, formatRM, AMOUNTS, YEARS } from '../src/calc.js';
-import { drawChart } from '../src/chart.js';
+import { simulate, monthlyPayment, formatRM, AMOUNTS, YEARS, simulateSavings, SAVE_YEARS } from '../src/calc.js';
+import { drawChart, drawSavingsChart } from '../src/chart.js';
 
 const near = (actual, expected, tol, msg) =>
   assert.ok(Math.abs(actual - expected) <= tol, `${msg}: got ${actual}, expected ${expected} ±${tol}`);
@@ -115,4 +115,47 @@ test('recalculation for 40 years is fast (< 50 ms)', () => {
   for (const y of [21, 25, 30, 35, 40, 40]) simulate(200000, y, 4.25, 5.75);
   drawChart(simulate(200000, 40, 4.25, 5.75), 200000, 40);
   assert.ok(performance.now() - t0 < 50);
+});
+
+// ---------------------------------------------------------------------------
+// ASB biasa
+
+test('savings: dividend on minimum monthly balance, compounded yearly', () => {
+  const res = simulateSavings(100, 2, 6);
+  // Year 1: deposits 0..1100 held over 12 months -> 66 * 100 * 0.5% = 33
+  near(res.rows[0].div, 33, 1e-9, 'year 1 dividend');
+  near(res.rows[0].asb, 1233, 1e-9, 'year 1 value');
+  // Year 2: (12 * 1233 + 6600) * 0.5% = 106.98
+  near(res.rows[1].div, 106.98, 1e-9, 'year 2 dividend');
+  near(res.asbEnd, 2539.98, 1e-9, 'year 2 value');
+  assert.equal(res.totalDeposit, 2400);
+  near(res.divTotal, 139.98, 1e-9, 'divTotal');
+});
+
+test('savings: 0% dividend keeps value equal to deposits', () => {
+  const res = simulateSavings(500, 20, 0);
+  assert.equal(res.asbEnd, 120000);
+  assert.equal(res.divTotal, 0);
+  assert.equal(res.limitYear, null);
+});
+
+test('savings: row sums and limit warning year', () => {
+  const res = simulateSavings(1000, 20, 5.75);
+  near(res.rows.reduce((a, r) => a + r.dep + r.div, 0), res.asbEnd, 1e-6, 'deposits + dividends = value');
+  assert.equal(res.rows.length, 20);
+  // 12,000 a year passes RM200,000 in year 17
+  assert.equal(res.limitYear, 17);
+});
+
+test('savings: 0 deposit and every tenure are finite; chart is clean', () => {
+  for (const y of SAVE_YEARS) {
+    for (const [m, d] of [[0, 5.75], [500, 0], [2500, 12]]) {
+      const res = simulateSavings(m, y, d);
+      assert.ok(Number.isFinite(res.asbEnd));
+      const svg = drawSavingsChart(res, y);
+      assert.ok(svg.startsWith('<'));
+      assert.equal((svg.match(/<polyline/g) || []).length, 2);
+      assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), `bad svg y=${y} m=${m} d=${d}`);
+    }
+  }
 });

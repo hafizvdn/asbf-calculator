@@ -110,3 +110,53 @@ export function simulate(P, years, ratePct, divPct) {
     divTotal: asb - P,
   };
 }
+
+// ---------------------------------------------------------------------------
+// ASB biasa (plain monthly savings, no financing)
+
+/** Personal ASB investment limit in RM. Used for a warning only. */
+export const ASB_LIMIT = 200000;
+
+/** Tenures offered for plain savings, in years. */
+export const SAVE_YEARS = Array.from({ length: 40 }, (_, i) => i + 1);
+
+export const SAVE_DEFAULTS = Object.freeze({
+  monthly: 500,
+  years: 20,
+  div: 5.75,
+});
+
+/** Dividend chips for the savings tab. */
+export const SAVE_PRESETS = Object.freeze([5.75, 5.0, 4.25]);
+
+/**
+ * Simulate fixed monthly deposits into ASB.
+ * Dividend is computed on the minimum monthly balance: a deposit made in month m
+ * earns from month m+1. Dividend is credited as units at year end and compounds.
+ * @param {number} monthly deposit per month in RM
+ * @param {number} years number of years
+ * @param {number} divPct dividend, percent per year
+ * @returns {{rows:Array<{y:number,dep:number,div:number,deposited:number,asb:number}>,
+ *   totalDeposit:number, asbEnd:number, divTotal:number, limitYear:number|null}}
+ */
+export function simulateSavings(monthly, years, divPct) {
+  const rm = divPct / 100 / 12;
+  let asb = 0;
+  let deposited = 0;
+  let limitYear = null;
+  const rows = [];
+  for (let y = 1; y <= years; y++) {
+    let div = 0;
+    let bal = asb;
+    for (let m = 1; m <= 12; m++) {
+      div += bal * rm; // balance held through the whole month
+      bal += monthly; // this month's deposit counts from next month
+    }
+    const dep = monthly * 12;
+    deposited += dep;
+    asb = bal + div;
+    if (limitYear === null && deposited > ASB_LIMIT) limitYear = y;
+    rows.push({ y, dep, div, deposited, asb });
+  }
+  return { rows, totalDeposit: deposited, asbEnd: asb, divTotal: asb - deposited, limitYear };
+}
