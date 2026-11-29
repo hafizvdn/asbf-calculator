@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "start": "python3 -m http.server 8000"
+    "build": "node scripts/build.mjs",
+    "start": "python3 -m http.server 8000",
+    "deploy": "npm run build && npx wrangler@4 deploy"
   },
   "engines": {
     "node": ">=20"

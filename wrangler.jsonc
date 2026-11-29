@@ -1,0 +1,14 @@
+// Cloudflare Workers static-assets deploy for asb.hafizvdn.dev.
+// Run `npm run build` first; it copies the public files into dist/.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "asb-kalkulator",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [
+    { "pattern": "asb.hafizvdn.dev", "custom_domain": true }
+  ],
+  "workers_dev": true
+}

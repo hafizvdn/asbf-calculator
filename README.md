@@ -6,7 +6,10 @@ Tab kedua, **ASB Biasa**, kira simpanan ASB tanpa pinjaman: masukkan simpanan se
 
 Tiada backend, tiada login, tiada data disimpan. Tiada langkah build: HTML, CSS dan ES modules dimuat terus oleh pelayar.
 
-Laman live: https://hafizvdn.github.io/asbf-calculator/
+Laman live:
+
+- https://asb.hafizvdn.dev/ (Cloudflare, utama)
+- https://hafizvdn.github.io/asbf-calculator/ (GitHub Pages)
 
 ## Struktur
 
@@ -33,6 +36,10 @@ npx serve .
 
 Buka http://localhost:8000/.
 
+## Build
+
+Tiada bundling. `npm run build` hanya salin fail awam (`index.html`, `styles.css`, `_headers`, `src/`) ke `dist/`. Kedua-dua Cloudflare dan GitHub Pages terbitkan `dist/`, jadi `tests/`, `reference/`, `PRD.md` dan lain-lain tidak terdedah.
+
 ## Ujian
 
 Perlu Node 20 atau lebih baru. Tiada kebergantungan luar.
@@ -41,12 +48,40 @@ Perlu Node 20 atau lebih baru. Tiada kebergantungan luar.
 npm test
 ```
 
+## Deploy (Cloudflare, asb.hafizvdn.dev)
+
+Laman dihoskan sebagai Cloudflare Worker static assets (tiada kod pelayan). Konfigurasi dalam `wrangler.jsonc`:
+
+- nama Worker `asb-kalkulator`, fail dari `./dist`
+- custom domain `asb.hafizvdn.dev` (Wrangler cipta rekod DNS dan sijil SSL sendiri)
+- `_headers` tambah header keselamatan asas
+
+Cloudflare disambung terus ke repo GitHub (Workers Builds): setiap push ke `main` deploy ke production, branch lain dapat URL preview. Tiada token Cloudflare disimpan dalam GitHub.
+
+### Setup sekali sahaja di Cloudflare
+
+Syarat: domain `hafizvdn.dev` sudah aktif dalam akaun Cloudflare (nameserver domain menghala ke Cloudflare).
+
+1. Dashboard Cloudflare > **Workers & Pages** > **Create** > **Import a repository**.
+2. Sambung GitHub dan pilih repo `hafizvdn/asbf-calculator`.
+3. Isi tetapan:
+   - Project name: `asb-kalkulator` (mesti sama dengan `name` dalam `wrangler.jsonc`)
+   - Production branch: `main`
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy` (lalai)
+   - Root directory: kosong / `/`
+4. **Create and deploy**. Tunggu beberapa minit untuk sijil SSL, kemudian buka https://asb.hafizvdn.dev/.
+
+Kalau domain tak tersambung (contohnya rekod DNS `asb` sudah wujud): padam rekod lama itu di DNS, atau tambah sendiri di Worker > **Settings** > **Domains & Routes** > **Add** > **Custom domain** > `asb.hafizvdn.dev`.
+
+Deploy manual dari komputer sendiri (pilihan): `npx wrangler login`, kemudian `npm run deploy`.
+
 ## Deploy (GitHub Pages)
 
 Workflow `.github/workflows/deploy.yml`:
 
 - Setiap push dan pull request ke `main` menjalankan `npm test`.
-- Push ke `main` (atau "Run workflow" secara manual pada `main`) kemudian salin `index.html`, `styles.css` dan `src/` ke `dist/` dan terbitkan ke GitHub Pages. PR tidak deploy.
+- Push ke `main` (atau "Run workflow" secara manual pada `main`) kemudian jalankan `npm run build` dan terbitkan `dist/` ke GitHub Pages. PR tidak deploy.
 
 ### Langkah manual sekali sahaja
 
