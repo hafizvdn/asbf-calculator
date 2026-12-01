@@ -2,7 +2,7 @@
 import { rmSync, mkdirSync, cpSync } from 'node:fs';
 
 const OUT = 'dist';
-const FILES = ['index.html', 'styles.css', '_headers', 'src'];
+const FILES = ['index.html', 'styles.css', '_headers', 'src', 'icons'];
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);

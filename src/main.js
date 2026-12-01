@@ -218,6 +218,8 @@ function applyTheme(choice) {
   for (const b of themeButtons) {
     b.setAttribute('aria-pressed', b.dataset.themeChoice === choice ? 'true' : 'false');
   }
+  const icon = document.getElementById('favicon');
+  if (icon) icon.href = choice.startsWith('pink') ? 'icons/favicon-pink.svg' : 'icons/favicon.svg';
 }
 
 for (const b of themeButtons) {

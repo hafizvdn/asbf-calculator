@@ -38,7 +38,7 @@ Buka http://localhost:8000/.
 
 ## Build
 
-Tiada bundling. `npm run build` hanya salin fail awam (`index.html`, `styles.css`, `_headers`, `src/`) ke `dist/`. Kedua-dua Cloudflare dan GitHub Pages terbitkan `dist/`, jadi `tests/`, `reference/`, `PRD.md` dan lain-lain tidak terdedah.
+Tiada bundling. `npm run build` hanya salin fail awam (`index.html`, `styles.css`, `_headers`, `src/`, `icons/`) ke `dist/`. Kedua-dua Cloudflare dan GitHub Pages terbitkan `dist/`, jadi `tests/`, `reference/`, `PRD.md` dan lain-lain tidak terdedah.
 
 ## Ujian
 
@@ -94,7 +94,7 @@ Selepas itu, jalankan semula workflow (tab **Actions** > **Test and deploy** > *
 - Input SBR dan dividen dihadkan kepada 0 hingga 12 (ikut `min`/`max` medan); nilai di luar julat dipotong ke had. Input kosong atau bukan nombor guna nilai lalai (SBR 2.75, dividen 5.75, pendapatan kosong). Jumlah dan tempoh hanya terima nilai daripada senarai.
 - `formatRM` tidak papar `−RM0` untuk nilai negatif yang dibundar ke sifar; nilai bukan nombor dipapar `RM0`.
 - `drawChart` pulangkan kandungan dalaman SVG (elemen `<line>`, `<polyline>` dan lain-lain); elemen `<svg>` dengan `role="img"` dan `aria-label` kekal dalam `index.html`.
-- Ditambah `<link rel="icon" href="data:,">` supaya tiada ralat 404 favicon dalam konsol.
+- Favicon dalam `icons/`: SVG hijau (bertukar pink bila tema Pink atau Pink Gelap dipilih), PNG 32px sebagai sandaran, dan `apple-touch-icon.png` 180px untuk skrin utama iPhone.
 - Workflow juga boleh deploy melalui `workflow_dispatch` pada `main`, supaya deploy boleh diulang selepas Pages diaktifkan.
 - CI guna Node 20 seperti PRD. Node 20 sudah tamat sokongan (April 2026); tukar `node-version` kepada 22 atau 24 jika perlu.
 
