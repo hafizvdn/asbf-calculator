@@ -205,6 +205,33 @@ tabs.forEach((t, i) => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// Theme picker: auto follows the system; the choice is remembered on this device only.
+
+const THEMES = ['auto', 'light', 'dark', 'pink'];
+const themeButtons = Array.from(document.querySelectorAll('[data-theme-choice]'));
+
+function applyTheme(choice) {
+  const root = document.documentElement;
+  if (choice === 'auto') delete root.dataset.theme;
+  else root.dataset.theme = choice;
+  for (const b of themeButtons) {
+    b.setAttribute('aria-pressed', b.dataset.themeChoice === choice ? 'true' : 'false');
+  }
+}
+
+for (const b of themeButtons) {
+  b.addEventListener('click', () => {
+    const choice = THEMES.includes(b.dataset.themeChoice) ? b.dataset.themeChoice : 'auto';
+    applyTheme(choice);
+    try {
+      if (choice === 'auto') localStorage.removeItem('theme');
+      else localStorage.setItem('theme', choice);
+    } catch (e) { /* storage blocked: theme still applies for this visit */ }
+  });
+}
+applyTheme(THEMES.includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'auto');
+
 fillSelects();
 for (const id of ['amount', 'years', 'sbr', 'div', 'income']) {
   $(id).addEventListener('input', render);

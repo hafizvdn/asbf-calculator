@@ -17,7 +17,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-theme="pink"]) {
     --bg: #101816;
     --surface: #17211e;
     --ink: #e7efeb;
@@ -47,6 +47,23 @@
   --bad-soft: #3d1f1d;
   --good: #6fd391;
   color-scheme: dark;
+}
+
+/* Soft pink theme, chosen from the theme picker. Light scheme only. */
+:root[data-theme="pink"] {
+  --bg: #fdf3f7;
+  --surface: #ffffff;
+  --ink: #3b1d2a;
+  --muted: #7a5566;
+  --line: #f2d6e1;
+  --accent: #a93366;
+  --accent-soft: #fbe3ed;
+  --warn: #a8500c;
+  --warn-soft: #fdf0e2;
+  --bad: #b3261e;
+  --bad-soft: #fbe7e5;
+  --good: #1b7a3d;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -165,3 +182,8 @@ td.neg { color: var(--bad); }
 .panel[hidden] { display: none; }
 .sub-tight { margin: -4px 0 14px; }
 svg.chart .l-dep { stroke: var(--muted); fill: none; stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+
+/* theme picker */
+.theme-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.theme-picker span { font-size: 0.8rem; color: var(--muted); margin-right: 2px; }
+.theme-picker button.chip { font-size: 0.8rem; padding: 4px 12px; min-height: 32px; }

@@ -9,6 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
+<script>
+  // Apply the saved theme before first paint to avoid a flash of the wrong colours.
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark' || t === 'pink') document.documentElement.dataset.theme = t;
+  } catch (e) { /* storage blocked: follow the system theme */ }
+</script>
 <script type="module" src="src/main.js"></script>
 </head>
 <body>
@@ -16,6 +23,13 @@
   <header>
     <h1>Kalkulator ASB Financing</h1>
     <p class="sub">Pilih jumlah, tempoh dan dividen. Kalkulator tunjuk bayaran bank, nilai ASB dan untung tolak interest tahun demi tahun.</p>
+    <div class="theme-picker" role="group" aria-label="Tema">
+      <span>Tema:</span>
+      <button class="chip" type="button" data-theme-choice="auto">Auto</button>
+      <button class="chip" type="button" data-theme-choice="light">Terang</button>
+      <button class="chip" type="button" data-theme-choice="dark">Gelap</button>
+      <button class="chip" type="button" data-theme-choice="pink">Pink</button>
+    </div>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Jenis kalkulator">

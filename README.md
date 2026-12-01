@@ -98,6 +98,8 @@ Selepas itu, jalankan semula workflow (tab **Actions** > **Test and deploy** > *
 - Workflow juga boleh deploy melalui `workflow_dispatch` pada `main`, supaya deploy boleh diulang selepas Pages diaktifkan.
 - CI guna Node 20 seperti PRD. Node 20 sudah tamat sokongan (April 2026); tukar `node-version` kepada 22 atau 24 jika perlu.
 
+- Pemilih tema (Auto, Terang, Gelap, Pink) di bawah tajuk. Auto ikut tetapan sistem. Pilihan disimpan dalam `localStorage` pelayar itu sahaja (keutamaan paparan, bukan data pengguna); kalau storan disekat, tema tetap berubah untuk lawatan itu.
+
 ### Tab ASB Biasa
 
 - Simpanan dibuat setiap bulan dengan jumlah tetap, bermula dari RM0.
