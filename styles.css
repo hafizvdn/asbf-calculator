@@ -17,7 +17,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="pink"]) {
+  :root:not([data-theme="light"]):not([data-theme="pink"]):not([data-theme="pink-dark"]) {
     --bg: #101816;
     --surface: #17211e;
     --ink: #e7efeb;
@@ -64,6 +64,23 @@
   --bad-soft: #fbe7e5;
   --good: #1b7a3d;
   color-scheme: light;
+}
+
+/* Dark pink theme, chosen from the theme picker. */
+:root[data-theme="pink-dark"] {
+  --bg: #1a1016;
+  --surface: #25161f;
+  --ink: #f7e9ef;
+  --muted: #c7a2b3;
+  --line: #3e2532;
+  --accent: #f491bb;
+  --accent-soft: #45212f;
+  --warn: #f0a84b;
+  --warn-soft: #3a2c14;
+  --bad: #ff8a80;
+  --bad-soft: #3d1f1d;
+  --good: #6fd391;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }

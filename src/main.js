@@ -208,7 +208,7 @@ tabs.forEach((t, i) => {
 // ---------------------------------------------------------------------------
 // Theme picker: auto follows the system; the choice is remembered on this device only.
 
-const THEMES = ['auto', 'light', 'dark', 'pink'];
+const THEMES = ['auto', 'light', 'dark', 'pink', 'pink-dark'];
 const themeButtons = Array.from(document.querySelectorAll('[data-theme-choice]'));
 
 function applyTheme(choice) {
