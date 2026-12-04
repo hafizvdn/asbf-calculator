@@ -1,0 +1,52 @@
+<!-- Source for og.png (1200x630). Open in a browser at 1200x630 and screenshot, e.g. with Playwright. -->
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0}
+  body{width:1200px;height:630px;overflow:hidden;background:#0b1210;color:#e7efeb;font-family:"IBM Plex Sans",sans-serif;position:relative}
+  .glow{position:absolute;right:-160px;top:-220px;width:620px;height:620px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#7fe0b8 0%,#2f9e7c 35%,#0e5a48 70%,rgba(14,90,72,0) 100%);opacity:.4}
+  .wrap{position:absolute;inset:0;padding:72px 80px}
+  .dom{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:26px;color:#4fc3a4;letter-spacing:.5px}
+  h1{margin:34px 0 0;font-size:96px;line-height:1;font-weight:700;letter-spacing:-2px}
+  .sub{margin-top:20px;font-size:34px;color:#9bada5;font-weight:400}
+  .pills{display:flex;gap:12px;margin-top:40px}
+  .pill{font-size:22px;font-weight:500;padding:10px 20px;border-radius:999px;border:1.5px solid #2a3a35;background:#131d1a;color:#cfe0d9}
+  .chart{position:absolute;right:56px;bottom:52px;width:560px;height:250px}
+  .val{position:absolute;right:76px;bottom:300px;text-align:right}
+  .val .k{font-size:20px;color:#9bada5}
+  .val .v{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:46px;color:#4fc3a4;margin-top:2px}
+</style></head><body>
+<div class="glow"></div>
+<div class="wrap">
+  <div class="dom">asb.hafizvdn.dev</div>
+  <h1>Kalkulator ASB</h1>
+  <div class="sub">Financing &amp; simpanan bulanan</div>
+  <div class="pills">
+    <span class="pill">Bayaran bulanan</span>
+    <span class="pill">Dividen dikompaun</span>
+    <span class="pill">Untung tolak interest</span>
+  </div>
+</div>
+<div class="val"><div class="k">RM500 sebulan · 20 tahun</div><div class="v">RM220,536</div></div>
+<svg class="chart" viewBox="0 0 560 250">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4fc3a4" stop-opacity=".35"/><stop offset="1" stop-color="#4fc3a4" stop-opacity="0"/></linearGradient></defs>
+  <line x1="0" y1="248" x2="560" y2="248" stroke="#2a3a35" stroke-width="2"/>
+  <path id="asb" d="" fill="none"/>
+</svg>
+<script>
+  // same model as the app: RM500/month, 5.75%, 20 years
+  const pts=[[0,0]];let asb=0;const r=5.75/1200;
+  for(let y=1;y<=20;y++){let d=0,b=asb;for(let m=0;m<12;m++){d+=b*r;b+=500;}asb=b+d;pts.push([y,asb]);}
+  const W=540,H=236,maxV=asb*1.02,X=y=>10+y/20*W,Y=v=>246-v/maxV*H;
+  const line=pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  const dep=[...Array(21).keys()].map(y=>X(y).toFixed(1)+','+Y(y*6000).toFixed(1)).join(' ');
+  const svg=document.querySelector('svg');
+  svg.insertAdjacentHTML('beforeend',
+    `<polygon points="${X(0)},${Y(0)} ${line} ${X(20)},${Y(0)}" fill="url(#g)"/>`+
+    `<polyline points="${dep}" fill="none" stroke="#9bada5" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>`+
+    `<polyline points="${line}" fill="none" stroke="#4fc3a4" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`+
+    `<circle cx="${X(20)}" cy="${Y(asb)}" r="9" fill="#4fc3a4"/>`);
+</script>
+</body></html>
