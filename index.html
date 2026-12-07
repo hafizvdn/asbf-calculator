@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator ASB — Financing &amp; Simpanan</title>
-<meta name="description" content="Kira bayaran bulanan, total interest dan untung ASB Financing, atau berapa ASB kau jadi kalau simpan tiap bulan. Percuma, tanpa login. Anggaran sahaja.">
+<meta name="description" content="Kira bayaran bulanan, total interest dan untung ASB Financing, berapa ASB kau jadi kalau simpan tiap bulan, dan zakat ASB. Percuma, tanpa login. Anggaran sahaja.">
 <link rel="canonical" href="https://asb.hafizvdn.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asb.hafizvdn.dev/">
 <meta property="og:site_name" content="Kalkulator ASB">
 <meta property="og:locale" content="ms_MY">
 <meta property="og:title" content="Kalkulator ASB — Financing &amp; Simpanan">
-<meta property="og:description" content="Kira bayaran bulanan, total interest dan untung ASB Financing, atau berapa ASB kau jadi kalau simpan tiap bulan. Percuma, tanpa login. Anggaran sahaja.">
+<meta property="og:description" content="Kira bayaran bulanan, total interest dan untung ASB Financing, berapa ASB kau jadi kalau simpan tiap bulan, dan zakat ASB. Percuma, tanpa login. Anggaran sahaja.">
 <meta property="og:image" content="https://asb.hafizvdn.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kalkulator ASB: graf nilai ASB naik, RM500 sebulan selama 20 tahun jadi RM220,536">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kalkulator ASB — Financing &amp; Simpanan">
-<meta name="twitter:description" content="Kira bayaran bulanan, total interest dan untung ASB Financing, atau berapa ASB kau jadi kalau simpan tiap bulan. Percuma, tanpa login. Anggaran sahaja.">
+<meta name="twitter:description" content="Kira bayaran bulanan, total interest dan untung ASB Financing, berapa ASB kau jadi kalau simpan tiap bulan, dan zakat ASB. Percuma, tanpa login. Anggaran sahaja.">
 <meta name="twitter:image" content="https://asb.hafizvdn.dev/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,21 +39,14 @@
 <body>
 <main>
   <header>
-    <h1>Kalkulator ASB Financing</h1>
-    <p class="sub">Pilih jumlah, tempoh dan dividen. Kalkulator tunjuk bayaran bank, nilai ASB dan untung tolak interest tahun demi tahun.</p>
-    <div class="theme-picker" role="group" aria-label="Tema">
-      <span>Tema:</span>
-      <button class="chip" type="button" data-theme-choice="auto">Auto</button>
-      <button class="chip" type="button" data-theme-choice="light">Terang</button>
-      <button class="chip" type="button" data-theme-choice="dark">Gelap</button>
-      <button class="chip" type="button" data-theme-choice="pink">Pink</button>
-      <button class="chip" type="button" data-theme-choice="pink-dark">Pink Gelap</button>
-    </div>
+    <h1>Kalkulator ASB</h1>
+    <p class="sub">Kira bayaran dan untung ASB Financing, berapa ASB kau jadi kalau simpan tiap bulan, dan zakat ASB.</p>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Jenis kalkulator">
     <button class="tab" type="button" role="tab" id="tab-fin" aria-controls="panel-fin" aria-selected="true">ASB Financing</button>
     <button class="tab" type="button" role="tab" id="tab-save" aria-controls="panel-save" aria-selected="false" tabindex="-1">ASB Biasa</button>
+    <button class="tab" type="button" role="tab" id="tab-zakat" aria-controls="panel-zakat" aria-selected="false" tabindex="-1">Zakat</button>
   </div>
 
   <div class="panel" id="panel-fin" role="tabpanel" aria-labelledby="tab-fin">
@@ -70,22 +63,22 @@
         <select id="years"></select>
       </div>
       <div class="field">
-        <label for="sbr">SBR (% setahun)</label>
+        <label for="sbr">SBR (%)</label>
         <input id="sbr" type="number" inputmode="decimal" step="0.25" min="0" max="12" value="2.75">
-        <div class="rate-line">SBR + 1.50% = kadar pinjaman <strong id="rateShow">4.25%</strong></div>
+        <div class="rate-line">Kadar pinjaman <strong id="rateShow">4.25%</strong> (SBR + 1.50%)</div>
       </div>
       <div class="field">
-        <label for="div">Dividen ASB (% setahun)</label>
+        <label for="div">Dividen ASB (%)</label>
         <input id="div" type="number" inputmode="decimal" step="0.05" min="0" max="12" value="5.75">
-        <span class="hint">2024 dan 2025: 5.75 sen seunit</span>
+        <span class="hint">2024 dan 2025: 5.75%</span>
       </div>
-      <div class="field">
+      <div class="field field-wide">
         <label for="income">Pendapatan bulanan (pilihan)</label>
         <input id="income" type="number" inputmode="numeric" step="100" min="0" placeholder="contoh 2600">
         <span class="hint">Untuk tengok bayaran bulanan berapa % daripada gaji</span>
       </div>
     </div>
-    <div class="presets" role="group" aria-label="Senario cepat">
+    <div class="presets presets-scroll" role="group" aria-label="Senario cepat">
       <span>Senario:</span>
       <button class="chip" type="button" data-sbr="2.75" data-div="5.75">Sekarang</button>
       <button class="chip" type="button" data-sbr="3.75" data-div="5.75">SBR +1%</button>
@@ -130,6 +123,16 @@
     </div>
     <p class="table-cap" id="ledgerCap"></p>
   </section>
+
+  <section class="fine">
+    Anggaran sahaja:
+    <ul>
+      <li>Dividen tidak dijamin dan diandaikan kekal sama sepanjang tempoh. Dividen dikreditkan sebagai unit pada awal tahun berikutnya dan dikompaun.</li>
+      <li>Kadar pinjaman diandaikan tetap dari awal. Kalau SBR berubah ketika pinjaman berjalan, bayaran sebenar berbeza.</li>
+      <li>Tidak termasuk kos GTFT (takaful pembiayaan), cukai atau yuran lain. Bayaran bulanan dibundarkan ke RM seperti jadual bank, jadi angka boleh beza sedikit.</li>
+      <li>Nilai nominal, tidak ditolak inflasi. Sahkan butiran sebenar dengan bank dan Lembaran Pendedahan Produk (PDS).</li>
+    </ul>
+  </section>
   </div>
 
   <div class="panel" id="panel-save" role="tabpanel" aria-labelledby="tab-save" hidden>
@@ -146,9 +149,9 @@
         <select id="sv-years"></select>
       </div>
       <div class="field">
-        <label for="sv-div">Dividen ASB (% setahun)</label>
+        <label for="sv-div">Dividen ASB (%)</label>
         <input id="sv-div" type="number" inputmode="decimal" step="0.05" min="0" max="12" value="5.75">
-        <span class="hint">2024 dan 2025: 5.75 sen seunit</span>
+        <span class="hint">2024 dan 2025: 5.75%</span>
       </div>
     </div>
     <div class="presets" role="group" aria-label="Senario dividen">
@@ -183,18 +186,72 @@
     <p class="table-cap" id="sv-ledgerCap"></p>
   </section>
 
-  <p class="fine">Untuk tab ini: dividen dikira atas baki minimum bulanan (simpanan bulan ini mula dapat dividen bulan depan), dikreditkan sebagai unit hujung tahun dan dikompaun. Had pelaburan ASB ialah RM200,000 seorang; kalkulator hanya beri amaran, tidak hadkan simpanan.</p>
+  <p class="fine">Anggaran sahaja. Dividen tidak dijamin dan diandaikan kekal sama sepanjang tempoh. Dividen dikira atas baki minimum bulanan (simpanan bulan ini mula dapat dividen bulan depan), dikreditkan sebagai unit hujung tahun dan dikompaun. Had pelaburan ASB ialah RM200,000 seorang; kalkulator hanya beri amaran, tidak hadkan simpanan.</p>
   </div>
 
+  <div class="panel" id="panel-zakat" role="tabpanel" aria-labelledby="tab-zakat" hidden>
+  <section class="card" aria-labelledby="h-zk-in">
+    <h2 id="h-zk-in">Zakat ASB</h2>
+    <p class="sub sub-tight">Zakat simpanan 2.5% setahun, wajib bila harta cukup nisab dan cukup haul (setahun).</p>
+    <div class="presets presets-top" role="group" aria-label="Jenis ASB">
+      <span>ASB kau:</span>
+      <button class="chip" type="button" data-zk-type="cash" aria-pressed="true">Simpanan sendiri</button>
+      <button class="chip" type="button" data-zk-type="financed" aria-pressed="false">ASB Financing</button>
+    </div>
+    <div class="grid-in">
+      <div class="field" id="zk-lowest-field">
+        <label for="zk-lowest">Baki terendah ASB dalam setahun (RM)</label>
+        <input id="zk-lowest" type="number" inputmode="numeric" step="100" min="0" value="50000">
+        <span class="hint">Lihat penyata ASNB: baki paling rendah sepanjang haul</span>
+      </div>
+      <div class="field">
+        <label for="zk-div">Dividen + bonus tahun ini (RM)</label>
+        <input id="zk-div" type="number" inputmode="numeric" step="10" min="0" value="2875">
+      </div>
+      <div class="field field-wide">
+        <label for="zk-other">Simpanan lain cukup haul (pilihan)</label>
+        <input id="zk-other" type="number" inputmode="numeric" step="100" min="0" placeholder="contoh 5000">
+        <span class="hint">Bank, Tabung Haji, unit amanah lain</span>
+      </div>
+      <div class="field field-wide">
+        <label for="zk-nisab">Nisab (RM)</label>
+        <input id="zk-nisab" type="number" inputmode="numeric" step="1" min="0" value="38748">
+        <span class="hint">Nilai 85g emas; berubah ikut negeri dan harga emas</span>
+      </div>
+    </div>
+    <div class="presets" role="group" aria-label="Nisab negeri">
+      <span>Nisab:</span>
+      <button class="chip" type="button" data-nisab="38748">Selangor RM38,748</button>
+      <button class="chip" type="button" data-nisab="33996">Wilayah RM33,996</button>
+    </div>
+  </section>
+
+  <section class="notes" id="zk-notes" aria-live="polite"></section>
+
+  <section class="tiles" id="zk-tiles" aria-label="Ringkasan zakat"></section>
+
   <section class="fine">
-    Anggaran sahaja:
+    Rujukan dan had:
     <ul>
-      <li>Dividen tidak dijamin dan diandaikan kekal sama sepanjang tempoh. Dividen dikreditkan sebagai unit pada awal tahun berikutnya dan dikompaun.</li>
-      <li>Kadar pinjaman diandaikan tetap dari awal. Kalau SBR berubah ketika pinjaman berjalan, bayaran sebenar berbeza.</li>
-      <li>Tidak termasuk kos GTFT (takaful pembiayaan), cukai atau yuran lain. Bayaran bulanan dibundarkan ke RM seperti jadual bank, jadi angka boleh beza sedikit.</li>
-      <li>Nilai nominal, tidak ditolak inflasi. Sahkan butiran sebenar dengan bank dan Lembaran Pendedahan Produk (PDS).</li>
+      <li>Nisab Selangor RM38,748 (Julai–Disember 2026) daripada <a href="https://www.zakatselangor.com.my/">Lembaga Zakat Selangor</a>; Wilayah Persekutuan RM33,996 (2026) daripada <a href="https://www.zakat.com.my/">PPZ-MAIWP</a>. Negeri lain: masukkan nisab daripada lembaga zakat negeri kau.</li>
+      <li>Simpanan sendiri: (baki terendah + dividen dan bonus + simpanan lain) × 2.5%. Lembaga zakat berbeza sedikit kaedah (contohnya nilai hujung haul), jadi ini anggaran.</li>
+      <li>ASB Financing: modal masih terikat dengan bank, jadi kebanyakan rujukan hanya kira dividen dan bonus. Pandangan berbeza ikut negeri dan fatwa.</li>
+      <li>Sahkan dengan lembaga zakat negeri kau sebelum bayar. Kalkulator ini bukan fatwa.</li>
     </ul>
   </section>
+  </div>
+
+
+  <footer>
+    <div class="theme-picker" role="group" aria-label="Tema">
+      <span>Tema:</span>
+      <button class="chip" type="button" data-theme-choice="auto">Auto</button>
+      <button class="chip" type="button" data-theme-choice="light">Terang</button>
+      <button class="chip" type="button" data-theme-choice="dark">Gelap</button>
+      <button class="chip" type="button" data-theme-choice="pink">Pink</button>
+      <button class="chip" type="button" data-theme-choice="pink-dark">Pink Gelap</button>
+    </div>
+  </footer>
 </main>
 </body>
 </html>

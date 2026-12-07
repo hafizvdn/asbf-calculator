@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { simulate, monthlyPayment, formatRM, AMOUNTS, YEARS, simulateSavings, SAVE_YEARS } from '../src/calc.js';
+import { simulate, monthlyPayment, formatRM, AMOUNTS, YEARS, simulateSavings, SAVE_YEARS, zakatASB } from '../src/calc.js';
 import { drawChart, drawSavingsChart } from '../src/chart.js';
 
 const near = (actual, expected, tol, msg) =>
@@ -158,4 +158,31 @@ test('savings: 0 deposit and every tenure are finite; chart is clean', () => {
       assert.ok(!svg.includes('NaN') && !svg.includes('undefined'), `bad svg y=${y} m=${m} d=${d}`);
     }
   }
+});
+
+// ---------------------------------------------------------------------------
+// Zakat
+
+test('zakat: own ASB above nisab pays 2.5% on balance + dividend + other', () => {
+  const z = zakatASB({ financed: false, lowest: 50000, dividend: 2875, other: 0, nisab: 38748 });
+  assert.equal(z.base, 52875);
+  assert.equal(z.due, true);
+  near(z.zakat, 1321.875, 1e-9, 'zakat');
+});
+
+test('zakat: ASB Financing ignores pledged capital', () => {
+  const z = zakatASB({ financed: true, lowest: 200000, dividend: 11500, other: 0, nisab: 38748 });
+  assert.equal(z.base, 11500);
+  assert.equal(z.due, false);
+  assert.equal(z.zakat, 0);
+  assert.equal(z.shortfall, 38748 - 11500);
+  // other savings can push it over nisab
+  const z2 = zakatASB({ financed: true, lowest: 200000, dividend: 11500, other: 30000, nisab: 38748 });
+  assert.equal(z2.due, true);
+  near(z2.zakat, 41500 * 0.025, 1e-9, 'zakat with other savings');
+});
+
+test('zakat: exactly at nisab is due; zero wealth is not', () => {
+  assert.equal(zakatASB({ financed: false, lowest: 33996, dividend: 0, other: 0, nisab: 33996 }).due, true);
+  assert.equal(zakatASB({ financed: false, lowest: 0, dividend: 0, other: 0, nisab: 0 }).due, false);
 });

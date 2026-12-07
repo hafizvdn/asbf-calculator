@@ -4,6 +4,8 @@ Web app statik satu halaman untuk anggar kos dan pulangan ASB Financing (Term Fi
 
 Tab kedua, **ASB Biasa**, kira simpanan ASB tanpa pinjaman: masukkan simpanan sebulan, tempoh (1 hingga 40 tahun) dan kadar dividen; app tunjuk jumlah simpanan, dividen terkumpul, nilai ASB hujung tempoh, graf dan jadual tahun demi tahun. Pautan terus ke tab ini: `#biasa`.
 
+Tab ketiga, **Zakat**, anggar zakat ASB setahun (2.5%) untuk ASB simpanan sendiri atau ASB Financing, dengan semakan nisab. Pautan terus: `#zakat`.
+
 Tiada backend, tiada login, tiada data disimpan. Tiada langkah build: HTML, CSS dan ES modules dimuat terus oleh pelayar.
 
 Laman live:
@@ -108,6 +110,19 @@ Selepas itu, jalankan semula workflow (tab **Actions** > **Test and deploy** > *
 - Had pelaburan ASB RM200,000 seorang hanya dipapar sebagai amaran; simpanan tidak dihadkan dalam pengiraan.
 - Simpanan sebulan dihadkan 0 hingga RM100,000; dividen 0 hingga 12%.
 - Graf tab ini guna label paksi yang dibundar kemas (contoh 60k, 120k) dan label "tahun" di kiri; graf financing kekal sama seperti prototaip.
+
+### Tab Zakat
+
+- Simpanan sendiri: (baki terendah dalam haul + dividen dan bonus + simpanan lain) × 2.5%, jika jumlah ≥ nisab.
+- ASB Financing: modal terikat dengan bank (cagaran), jadi hanya dividen, bonus dan simpanan lain dikira. Ini pandangan yang paling banyak dirujuk; kaedah berbeza ikut negeri dan fatwa.
+- Nisab boleh diubah. Pilihan siap: Selangor RM38,748 (Julai–Disember 2026, laman Lembaga Zakat Selangor) dan Wilayah Persekutuan RM33,996 (2026, laman PPZ-MAIWP), disemak 7 Disember 2026. Nisab berubah ikut harga emas; kemas kini nilai dalam `index.html` (butang `data-nisab`) bila lembaga zakat umum nisab baru.
+- Kadar 2.5% (tahun hijrah). Tidak termasuk kadar 2.577% tahun masihi.
+
+### UI
+
+- Pada telefon: input dua lajur, jubin ringkasan dua lajur dengan keputusan utama di atas, butang senario financing boleh disorong ke tepi, teks graf dibesarkan.
+- Tab melekat di atas semasa skrol. Pemilih tema di bawah halaman.
+- Graf guna skala paksi bundar (contoh 0k, 200k, 400k); label "tahun" di kiri supaya tidak bertindih dengan tahun akhir.
 
 ## Penafian
 

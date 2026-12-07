@@ -1,7 +1,7 @@
 // DOM wiring: read inputs, run the simulation, render notes, tiles, chart and tables.
 import {
   MARGIN, AMOUNTS, YEARS, DEFAULTS, simulate, formatRM as rm, escapeHTML as esc,
-  ASB_LIMIT, SAVE_YEARS, SAVE_DEFAULTS, simulateSavings,
+  ASB_LIMIT, SAVE_YEARS, SAVE_DEFAULTS, simulateSavings, zakatASB,
 } from './calc.js';
 import { drawChart, drawSavingsChart } from './chart.js';
 
@@ -175,11 +175,66 @@ function renderSavings() {
 }
 
 // ---------------------------------------------------------------------------
+// Zakat tab
+
+const zkTypeChips = Array.from(document.querySelectorAll('[data-zk-type]'));
+const zkNisabChips = Array.from(document.querySelectorAll('[data-nisab]'));
+
+function renderZakat() {
+  const financed = zkTypeChips.some((b) => b.dataset.zkType === 'financed' && b.getAttribute('aria-pressed') === 'true');
+  $('zk-lowest-field').hidden = financed;
+  const nisab = num('zk-nisab', 38748, 0);
+  const z = zakatASB({
+    financed,
+    lowest: num('zk-lowest', 0, 0),
+    dividend: num('zk-div', 0, 0),
+    other: num('zk-other', 0, 0),
+    nisab,
+  });
+
+  const notes = [];
+  if (z.due) {
+    notes.push({ c: '', t: '<b>Wajib zakat.</b> Harta dikira ' + esc(rm(z.base)) + ' cukup nisab ' + esc(rm(nisab))
+      + '. Zakat <b>' + esc(rm(z.zakat)) + '</b> setahun.' });
+  } else {
+    notes.push({ c: 'warn', t: '<b>Belum wajib zakat.</b> Harta dikira ' + esc(rm(z.base)) + ' bawah nisab ' + esc(rm(nisab))
+      + ', kurang ' + esc(rm(z.shortfall)) + '.' });
+  }
+  if (financed) {
+    notes.push({ c: '', t: 'ASB Financing: modal masih terikat dengan bank, jadi hanya dividen, bonus dan simpanan lain dikira. Semak kaedah negeri kau.' });
+  }
+  $('zk-notes').innerHTML = notes.map((n) => '<div class="note ' + n.c + '">' + n.t + '</div>').join('');
+
+  $('zk-tiles').innerHTML =
+    tile('Zakat setahun', rm(z.zakat), z.due ? '2.5% × ' + rm(z.base) : 'Belum cukup nisab', 'hero')
+    + tile('Kalau bayar bulanan', rm(z.zakat / 12), 'Zakat setahun ÷ 12')
+    + tile('Harta dikira', rm(z.base), financed ? 'Dividen + bonus + simpanan lain' : 'Baki terendah + dividen + lain')
+    + tile('Nisab', rm(nisab), 'Nilai 85g emas');
+
+  for (const b of zkNisabChips) b.setAttribute('aria-pressed', Math.abs(parseFloat(b.dataset.nisab) - nisab) < 0.5 ? 'true' : 'false');
+}
+
+for (const b of zkTypeChips) {
+  b.addEventListener('click', () => {
+    for (const o of zkTypeChips) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+    renderZakat();
+  });
+}
+for (const b of zkNisabChips) {
+  b.addEventListener('click', () => { $('zk-nisab').value = b.dataset.nisab; renderZakat(); });
+}
+for (const id of ['zk-lowest', 'zk-div', 'zk-other', 'zk-nisab']) {
+  $(id).addEventListener('input', renderZakat);
+  $(id).addEventListener('change', renderZakat);
+}
+
+// ---------------------------------------------------------------------------
 // Tabs
 
 const tabs = [
   { tab: $('tab-fin'), panel: $('panel-fin'), hash: '#financing' },
   { tab: $('tab-save'), panel: $('panel-save'), hash: '#biasa' },
+  { tab: $('tab-zakat'), panel: $('panel-zakat'), hash: '#zakat' },
 ];
 
 function selectTab(index, focus) {
@@ -258,4 +313,6 @@ for (const b of svChips) {
 }
 render();
 renderSavings();
-if (location.hash === '#biasa') selectTab(1, false);
+renderZakat();
+const startTab = tabs.findIndex((t) => t.hash === location.hash);
+if (startTab > 0) selectTab(startTab, false);

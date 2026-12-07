@@ -14,24 +14,17 @@ function niceTop(maxV) {
   return step * 4;
 }
 
-/**
- * Shared scales, grid and axis labels for a 0..years by 0..maxV chart.
- * `nice` picks round tick labels; the default keeps the prototype's scale.
- */
-function frame(maxValue, years, nice = false) {
+/** Shared scales, grid and axis labels for a 0..years by 0..maxV chart. */
+function frame(maxValue, years) {
   const W = CHART_W, H = CHART_H;
-  const maxV = Math.max(maxValue, nice ? 1000 : 1);
-  const mag = Math.pow(10, Math.floor(Math.log10(maxV)));
-  const stepNice = mag / 2;
-  const top = nice ? niceTop(maxV) : Math.ceil(maxV / stepNice) * stepNice;
+  const top = niceTop(Math.max(maxValue, 1000));
   const span = Math.max(years, 1);
   const X = (x) => L + (x / span) * (W - L - R);
   const Y = (v) => T + (1 - v / top) * (H - T - B);
   const fmt = (v) => {
     if (v >= 1e6) return (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + 'j';
-    if (nice && v > 0 && v < 1000) return String(Math.round(v));
-    if (nice) return String(Math.round(v / 100) / 10) + 'k';
-    return Math.round(v / 1000) + 'k';
+    if (v > 0 && v < 1000) return String(Math.round(v));
+    return String(Math.round(v / 100) / 10) + 'k';
   };
   const pts = (a) => a.map((p) => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
 
@@ -44,6 +37,7 @@ function frame(maxValue, years, nice = false) {
   }
   const xs = years <= 25 ? 5 : 10;
   for (let t = 0; t <= years; t += xs) {
+    if (t !== years && years - t < xs / 2) continue; // too close to the final year label
     svg += `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`;
   }
   if (years % xs !== 0) {
@@ -58,7 +52,8 @@ function endLabel(X, Y, last) {
     + `<text class="end-asb" x="${X(last[0]) - 8}" y="${Y(last[1]) - 8}" text-anchor="end">${escapeHTML(formatRM(last[1]))}</text>`;
 }
 
-const xTitle = `<text x="${CHART_W - R}" y="${CHART_H - 10}" text-anchor="end">tahun</text>`;
+// axis title sits under the y labels, so it never hits the last year tick
+const xTitle = `<text x="${L - 8}" y="${CHART_H - 10}" text-anchor="end">tahun</text>`;
 
 /**
  * Financing chart: ASB value vs loan balance.
@@ -90,7 +85,7 @@ export function drawChart(res, P, years) {
  * @returns {string} inner SVG markup for a 640x260 viewBox
  */
 export function drawSavingsChart(res, years) {
-  const { svg: base, X, Y, pts } = frame(res.asbEnd, years, true);
+  const { svg: base, X, Y, pts } = frame(res.asbEnd, years);
   const asbPts = [[0, 0]];
   const depPts = [[0, 0]];
   res.rows.forEach((r) => { asbPts.push([r.y, r.asb]); depPts.push([r.y, r.deposited]); });
@@ -100,7 +95,6 @@ export function drawSavingsChart(res, years) {
   svg += `<polyline class="l-dep" points="${pts(depPts)}"/>`;
   svg += `<polyline class="l-asb" points="${pts(asbPts)}"/>`;
   svg += endLabel(X, Y, asbPts[asbPts.length - 1]);
-  // axis title at the left, under the y labels, so it never hits the last year tick
-  svg += `<text x="${L - 8}" y="${CHART_H - 10}" text-anchor="end">tahun</text>`;
+  svg += xTitle;
   return svg;
 }

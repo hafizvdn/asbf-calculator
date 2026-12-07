@@ -160,3 +160,21 @@ export function simulateSavings(monthly, years, divPct) {
   }
   return { rows, totalDeposit: deposited, asbEnd: asb, divTotal: asb - deposited, limitYear };
 }
+
+// ---------------------------------------------------------------------------
+// Zakat ASB
+
+export const ZAKAT_RATE = 0.025;
+
+/**
+ * Zakat on ASB savings for one haul (year).
+ * Own savings: (lowest balance + dividend/bonus + other savings) × 2.5%.
+ * ASB Financing: the financed capital is still pledged to the bank, so only
+ * dividend/bonus (plus other savings) counts.
+ * @returns {{base:number, due:boolean, zakat:number, shortfall:number}}
+ */
+export function zakatASB({ financed, lowest, dividend, other, nisab }) {
+  const base = (financed ? 0 : lowest) + dividend + other;
+  const due = base > 0 && base >= nisab;
+  return { base, due, zakat: due ? base * ZAKAT_RATE : 0, shortfall: due ? 0 : nisab - base };
+}
